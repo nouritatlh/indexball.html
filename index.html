@@ -1,1 +1,1401 @@
-# indexball.html
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Space Monsters TAN - 100 Stages Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #05030a;
+            --panel-bg: rgba(15, 10, 30, 0.95);
+            --neon-pink: #ff007f;
+            --neon-cyan: #00f3ff;
+            --neon-yellow: #f3e600;
+            --neon-green: #00ff66;
+            --neon-purple: #9d00ff;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(157, 0, 255, 0.2) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(0, 243, 255, 0.15) 0%, transparent 45%),
+                linear-gradient(rgba(5, 3, 10, 0.8), rgba(5, 3, 10, 0.8));
+            padding: 5px;
+        }
+
+        .game-master-wrapper {
+            position: relative;
+            width: 950px;
+            max-width: 100%;
+            border: 3px solid var(--neon-cyan);
+            border-radius: 12px;
+            box-shadow: 0 0 35px rgba(0, 243, 255, 0.3), inset 0 0 25px rgba(255, 0, 127, 0.2);
+            background: var(--panel-bg);
+            overflow: hidden;
+        }
+
+        .top-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(10, 5, 20, 0.95);
+            border-bottom: 2px solid rgba(0, 243, 255, 0.3);
+            font-size: 8px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 8px var(--neon-yellow);
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .status-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .settings-btn-top, .shop-btn-top, .map-btn-top {
+            background: rgba(0, 243, 255, 0.15);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .settings-btn-top:hover, .shop-btn-top:hover, .map-btn-top:hover {
+            background: var(--neon-cyan);
+            color: var(--bg-deep);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            background: #020104;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .screen-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 2, 8, 0.97);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            text-align: center;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .screen-overlay h1 {
+            font-size: 15px;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan), var(--neon-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            text-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+            line-height: 1.4;
+        }
+
+        .screen-overlay p {
+            font-size: 8px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            line-height: 1.5;
+            max-width: 480px;
+        }
+
+        .device-choice-grid {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .device-card {
+            background: rgba(0, 243, 255, 0.05);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            width: 130px;
+            text-align: center;
+        }
+
+        .device-card:hover {
+            background: rgba(0, 243, 255, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .device-card div {
+            font-size: 8px;
+            color: var(--neon-yellow);
+            margin-top: 6px;
+        }
+
+        .cyber-btn {
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            padding: 12px 20px;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            margin: 5px;
+        }
+
+        .cyber-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+            box-shadow: 0 0 25px var(--neon-cyan);
+            color: var(--bg-deep);
+        }
+
+        /* Stage Grid Map (100 Stages) */
+        .stage-map-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            max-height: 230px;
+            overflow-y: auto;
+            width: 90%;
+            max-width: 650px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.5);
+            border: 2px solid var(--neon-purple);
+            border-radius: 8px;
+        }
+
+        .stage-node {
+            background: rgba(157, 0, 255, 0.15);
+            border: 1px solid var(--neon-purple);
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .stage-node.unlocked {
+            background: rgba(0, 243, 255, 0.2);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .stage-node.unlocked:hover {
+            background: var(--neon-cyan);
+            color: var(--bg-deep);
+            box-shadow: 0 0 10px var(--neon-cyan);
+            transform: scale(1.1);
+        }
+
+        .stage-node.completed {
+            background: rgba(0, 255, 102, 0.2);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .stage-node.completed:hover {
+            background: var(--neon-green);
+            color: var(--bg-deep);
+            box-shadow: 0 0 10px var(--neon-green);
+            transform: scale(1.1);
+        }
+
+        .stage-node.locked {
+            opacity: 0.35;
+            cursor: not-allowed;
+            border-color: #444;
+            color: #666;
+        }
+
+        .control-instructions {
+            margin-top: 12px;
+            font-size: 7px;
+            color: var(--neon-cyan);
+            line-height: 1.5;
+        }
+
+        /* Mobile Controls */
+        .mobile-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none;
+            z-index: 40;
+        }
+
+        .dpad {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            width: 120px;
+            height: 120px;
+            pointer-events: auto;
+        }
+
+        .dpad-btn {
+            position: absolute;
+            background: rgba(0, 243, 255, 0.22);
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .dpad-up { top: 0; left: 38px; width: 44px; height: 38px; }
+        .dpad-down { bottom: 0; left: 38px; width: 44px; height: 38px; }
+        .dpad-left { top: 38px; left: 0; width: 38px; height: 44px; }
+        .dpad-right { top: 38px; right: 0; width: 38px; height: 44px; }
+
+        .action-pad {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .act-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 0, 127, 0.35);
+            border: 2px solid var(--neon-pink);
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 12px rgba(255, 0, 127, 0.4);
+            cursor: pointer;
+            text-align: center;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 2, 8, 0.92);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 60;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .modal-box {
+            background: rgba(15, 10, 35, 0.98);
+            border: 3px solid var(--neon-purple);
+            border-radius: 12px;
+            padding: 18px;
+            width: 480px;
+            max-width: 100%;
+            box-shadow: 0 0 25px rgba(157, 0, 255, 0.5);
+        }
+
+        .modal-box h2 {
+            font-size: 11px;
+            color: var(--neon-yellow);
+            margin-bottom: 12px;
+            text-shadow: 0 0 8px var(--neon-yellow);
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 8px;
+            color: var(--text-main);
+            gap: 8px;
+        }
+
+        .setting-row select {
+            background: #05030a;
+            color: var(--neon-cyan);
+            border: 2px solid var(--neon-cyan);
+            padding: 4px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .shop-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .shop-tab-btn {
+            background: rgba(157,0,255,0.2);
+            border: 1px solid var(--neon-purple);
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 6px;
+            padding: 6px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .shop-tab-btn.active {
+            background: var(--neon-purple);
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .shop-item {
+            background: rgba(0, 243, 255, 0.05);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .shop-item.owned {
+            border-color: var(--neon-green);
+        }
+
+        .shop-item div {
+            font-size: 7px;
+            margin-bottom: 5px;
+        }
+
+        .bottom-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(10, 5, 20, 0.95);
+            border-top: 2px solid rgba(0, 243, 255, 0.3);
+            font-size: 7px;
+            color: var(--neon-cyan);
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body dir="ltr">
+
+    <div class="game-master-wrapper">
+        <div class="top-status-bar">
+            <div class="status-group">
+                <span id="stat-level">STAGE: 1/100</span>
+                <span id="stat-hp">HP: 3</span>
+                <span id="stat-crystals">CRYSTALS: 0</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span id="stat-score">SCORE: 0</span>
+                <button class="map-btn-top" onclick="openStageMap()">MAP</button>
+                <button class="shop-btn-top" onclick="openShop()">SHOP</button>
+                <button class="settings-btn-top" onclick="openSettings()">SETTINGS</button>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <!-- Device Selector Screen -->
+            <div id="device-screen" class="screen-overlay">
+                <h1 id="txt-welcome">Space Monsters: 100 STAGES</h1>
+                <p id="txt-choose-dev">Select your control device and preferred language:</p>
+                <div class="device-choice-grid">
+                    <div class="device-card" onclick="selectDevice('pc')">
+                        <div style="font-size: 20px;">💻</div>
+                        <div>PC / LAPTOP</div>
+                    </div>
+                    <div class="device-card" onclick="selectDevice('mobile')">
+                        <div style="font-size: 20px;">📱</div>
+                        <div>SMARTPHONE</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <select id="lang-select-initial" onchange="changeLanguage(this.value)" style="background:#05030a; color:var(--neon-cyan); border:2px solid var(--neon-cyan); padding:6px; font-family:'Press Start 2P'; font-size:7px; border-radius:5px;">
+                        <option value="en">English</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">Français</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Stage Map Selector Screen -->
+            <div id="map-screen" class="screen-overlay" style="display: none;">
+                <h1 id="txt-map-title">SELECT STAGE (1 - 100)</h1>
+                <p id="txt-map-desc">Click any unlocked stage to play or replay!</p>
+                <div class="stage-map-grid" id="stage-map-container"></div>
+                <button class="cyber-btn" onclick="closeStageMap()" style="font-size: 8px; padding: 8px 15px;">BACK TO GAME</button>
+            </div>
+
+            <!-- Start Stage Screen -->
+            <div id="start-screen" class="screen-overlay" style="display: none;">
+                <h1 id="stage-title">STAGE 1</h1>
+                <p id="stage-desc">Defeat small enemies, collect green crystals, then face the Laser Boss(es)!</p>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button class="cyber-btn" id="btn-begin" onclick="startStageGame()">START BATTLE</button>
+                    <button class="cyber-btn" onclick="openStageMap()" style="background:rgba(157,0,255,0.5);">STAGE MAP</button>
+                </div>
+                <div class="control-instructions" id="controls-hint-txt">
+                    CONTROLS: ARROW KEYS / WASD to Move &bull; SPACE to Shoot
+                </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="gameover-screen" class="screen-overlay" style="display: none;">
+                <h1 id="txt-over">SYSTEM OVERLOAD</h1>
+                <p id="final-score-text">FINAL SCORE: 0</p>
+                <div style="display:flex; gap:10px; justify-content:center;">
+                    <button class="cyber-btn" id="btn-retry" onclick="retryStage()">RETRY STAGE</button>
+                    <button class="cyber-btn" onclick="openStageMap()" style="background:rgba(157,0,255,0.5);">STAGE MAP</button>
+                </div>
+            </div>
+
+            <!-- Victory Screen -->
+            <div id="victory-screen" class="screen-overlay" style="display: none;">
+                <h1 id="txt-victory">STAGE CLEARED!</h1>
+                <p id="victory-score-text">BOSS DEFEATED & NEXT STAGE UNLOCKED!</p>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button class="cyber-btn" id="btn-next" onclick="nextStage()">NEXT STAGE</button>
+                    <button class="cyber-btn" onclick="openStageMap()" style="background:rgba(0, 162, 255, 0.5);">STAGE MAP</button>
+                </div>
+            </div>
+
+            <!-- Settings Modal -->
+            <div id="settings-modal" class="modal-overlay">
+                <div class="modal-box">
+                    <h2 id="txt-settings-title">GAME SETTINGS</h2>
+                    <div class="setting-row">
+                        <span id="txt-lang-lbl">LANGUAGE</span>
+                        <select id="setting-lang" onchange="changeLanguage(this.value)">
+                            <option value="en">English</option>
+                            <option value="ar">العربية</option>
+                            <option value="fr">Français</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <span id="txt-dev-lbl">DEVICE MODE</span>
+                        <select id="setting-device" onchange="changeDeviceSetting(this.value)">
+                            <option value="pc">PC (Keyboard)</option>
+                            <option value="mobile">Mobile (Touch)</option>
+                        </select>
+                    </div>
+                    <button class="cyber-btn" id="btn-resume" onclick="closeSettings()" style="font-size: 8px; padding: 8px 15px;">APPLY & RESUME</button>
+                </div>
+            </div>
+
+            <!-- Shop Modal -->
+            <div id="shop-modal" class="modal-overlay">
+                <div class="modal-box">
+                    <h2 id="txt-shop-title">CYBER SHOP & SKINS</h2>
+                    <div class="shop-tabs">
+                        <button class="shop-tab-btn active" id="tab-btn-player" onclick="switchShopTab('player')">PLAYER SKINS</button>
+                        <button class="shop-tab-btn" id="tab-btn-bg" onclick="switchShopTab('bg')">BG SKINS</button>
+                        <button class="shop-tab-btn" id="tab-btn-buff" onclick="switchShopTab('buff')">POWERS</button>
+                    </div>
+                    <p id="txt-shop-desc" style="font-size: 7px; color: var(--neon-green); margin-bottom: 10px;">Use Crystals to unlock skins & helpful ball powers!</p>
+                    <div class="shop-grid" id="shop-items-container"></div>
+                    <button class="cyber-btn" id="btn-close-shop" onclick="closeShop()" style="font-size: 8px; padding: 8px 15px;">CLOSE SHOP</button>
+                </div>
+            </div>
+
+            <!-- Mobile Controls Layer -->
+            <div id="mobile-controls-layer" class="mobile-controls">
+                <div class="dpad">
+                    <div class="dpad-btn dpad-up" ontouchstart="setTouchMove('up', true); event.preventDefault();" ontouchend="setTouchMove('up', false); event.preventDefault();" onmousedown="setTouchMove('up', true)" onmouseup="setTouchMove('up', false)">▲</div>
+                    <div class="dpad-btn dpad-down" ontouchstart="setTouchMove('down', true); event.preventDefault();" ontouchend="setTouchMove('down', false); event.preventDefault();" onmousedown="setTouchMove('down', true)" onmouseup="setTouchMove('down', false)">▼</div>
+                    <div class="dpad-btn dpad-left" ontouchstart="setTouchMove('left', true); event.preventDefault();" ontouchend="setTouchMove('left', false); event.preventDefault();" onmousedown="setTouchMove('left', true)" onmouseup="setTouchMove('left', false)">◀</div>
+                    <div class="dpad-btn dpad-right" ontouchstart="setTouchMove('right', true); event.preventDefault();" ontouchend="setTouchMove('right', false); event.preventDefault();" onmousedown="setTouchMove('right', true)" onmouseup="setTouchMove('right', false)">▶</div>
+                </div>
+                <div class="action-pad">
+                    <div class="act-btn" ontouchstart="touchShootLaser(); event.preventDefault();" onclick="touchShootLaser()">FIRE</div>
+                </div>
+            </div>
+
+            <canvas id="gameCanvas" width="950" height="440"></canvas>
+        </div>
+
+        <div class="bottom-action-bar">
+            <span id="quest-tracker">OBJECTIVE: DEFEAT ALL SMALL ENEMIES FIRST</span>
+            <span id="ability-status">BUFF: NONE</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let isRunning = false;
+        let isPaused = false;
+        let score = 0;
+        let currentStage = 1;
+        let maxStages = 100;
+        let highestUnlockedStage = 1;
+        let deviceType = 'pc';
+        let currentLang = 'en';
+
+        let crystalsCurrency = 0;
+        let currentSkin = '#00f3ff';
+        let unlockedSkins = ['#00f3ff'];
+        
+        let currentBgSkin = 'grid';
+        let unlockedBgSkins = ['grid'];
+        let activeShopTab = 'player';
+
+        // نظام القوى المشتراة بالكريستال
+        let activeBuffs = {
+            shield: false,      // درع طاقة يمتص ضربة
+            doubleShot: false,  // إطلاق ليزر مزدوج
+            speedBoost: false   // زيادة سرعة الكرة
+        };
+        let buffInventory = {
+            shield: 0,
+            doubleShot: 0,
+            speedBoost: 0
+        };
+        
+        const playerSkinsList = [
+            { id: '#00f3ff', name: 'Cyan Neon', price: 0 },
+            { id: '#ff007f', name: 'Hot Pink', price: 15 },
+            { id: '#f3e600', name: 'Gold Cyber', price: 30 },
+            { id: '#00ff66', name: 'Matrix Green', price: 50 },
+            { id: '#9d00ff', name: 'Void Purple', price: 80 },
+            { id: '#ff4500', name: 'Plasma Orange', price: 100 },
+            { id: '#ffffff', name: 'Ghost White', price: 150 },
+            { id: '#ff1493', name: 'Deep Magenta', price: 200 },
+            { id: '#00ffff', name: 'Space Explorer', price: 250 },
+            { id: '#ff0055', name: 'Super Galaxy', price: 300 }
+        ];
+
+        const bgSkinsList = [
+            { id: 'grid', name: 'Cyber Grid', price: 0 },
+            { id: 'matrix', name: 'Matrix Rain', price: 40 },
+            { id: 'sunset', name: 'Synthwave Sun', price: 70 },
+            { id: 'void', name: 'Deep Void', price: 100 },
+            { id: 'stars', name: 'Neon Galaxy', price: 150 },
+            { id: 'nebula', name: 'Cosmic Nebula', price: 200 },
+            { id: 'space_deep', name: 'Deep Space', price: 250 }
+        ];
+
+        const buffList = [
+            { id: 'shield', name: 'Energy Shield', price: 20, desc: 'Absorbs 1 hit' },
+            { id: 'doubleShot', name: 'Double Laser', price: 35, desc: 'Fires 2 lasers' },
+            { id: 'speedBoost', name: 'Turbo Boost', price: 25, desc: 'Increases speed' }
+        ];
+
+        const translations = {
+            en: {
+                welcome: "Space Monsters: 100 STAGES",
+                chooseDev: "Select your control device and preferred language:",
+                begin: "START BATTLE",
+                retry: "RETRY STAGE",
+                victory: "STAGE CLEARED!",
+                victoryText: "BOSS DEFEATED & NEXT STAGE UNLOCKED!",
+                nextStageBtn: "NEXT STAGE",
+                over: "SYSTEM OVERLOAD",
+                settings: "GAME SETTINGS",
+                langLbl: "LANGUAGE",
+                devLbl: "DEVICE MODE",
+                apply: "APPLY & RESUME",
+                shopTitle: "CYBER SHOP & SKINS",
+                shopDesc: "Use Crystals to unlock skins & helpful ball powers!",
+                closeShop: "CLOSE SHOP",
+                shopBtn: "SHOP",
+                mapBtn: "MAP",
+                settingsBtn: "SETTINGS",
+                pcCtrl: "CONTROLS: ARROW KEYS / WASD to Move • SPACE to Fire Laser",
+                mobCtrl: "CONTROLS: Use On-Screen D-Pad & FIRE Button",
+                objEnemies: "OBJECTIVE: DEFEAT ALL SMALL ENEMIES FIRST",
+                objBoss: "OBJECTIVE: DEFEAT THE STAGE BOSS(ES) TO ADVANCE!",
+                stagePrefix: "STAGE",
+                hp: "HP",
+                crystals: "CRYSTALS",
+                score: "SCORE",
+                buy: "BUY",
+                select: "SELECT",
+                selected: "ACTIVE",
+                mapTitle: "SELECT STAGE (1 - 100)",
+                mapDesc: "Click any unlocked stage to play or replay!"
+            },
+            ar: {
+                welcome: "وحوش الفضاء: 100 مرحلة",
+                chooseDev: "اختر جهاز التحكم واللغة المفضلة:",
+                begin: "ابدأ المعركة",
+                retry: "إعادة المرحلة",
+                victory: "فزت!",
+                victoryText: "تم القضاء على الزعيم وفتح المرحلة التالية!",
+                nextStageBtn: "المرحلة التالية",
+                over: "خسرت",
+                settings: "إعدادات اللعبة",
+                langLbl: "اللغة",
+                devLbl: "نوع الجهاز",
+                apply: "تطبيق ومتابعة",
+                shopTitle: "متجر السكنات والقدرات",
+                shopDesc: "استخدم الكريستال لفتح السكنات وخواص تساعد الكرة على الفوز!",
+                closeShop: "إغلاق المتجر",
+                shopBtn: "المتجر",
+                mapBtn: "الخريطة",
+                settingsBtn: "الإعدادات",
+                pcCtrl: "التحكم: الأسهم / WASD للحركة • مسافة لإطلاق النار",
+                mobCtrl: "التحكم: استخدم أزرار الشاشة للتوجيه وإطلاق النار",
+                objEnemies: "الهدف: اقتل الوحوش الصغيرة أولاً!",
+                objBoss: "الهدف: اقتل الوحش/الوحوش الكبيرة التي تطلق اللايزر الآن!",
+                stagePrefix: "المرحلة",
+                hp: "الطاقة",
+                crystals: "الكريستال",
+                score: "النقاط",
+                buy: "شراء",
+                select: "تفعيل",
+                selected: "مفعل",
+                mapTitle: "خريطة المراحل (1 - 100)",
+                mapDesc: "انقر على أي مرحلة مفتوحة للعبها أو إعادتها وقتما تشاء!"
+            },
+            fr: {
+                welcome: "SPACE MONSTERS: 100 ÉTAPES",
+                chooseDev: "Sélectionnez votre appareil et votre langue :",
+                begin: "COMMENCER",
+                retry: "RÉESSAYER",
+                victory: "ÉTAPE RÉUSSIE !",
+                victoryText: "BOSS VAINCU & ÉTAPE SUIVANTE DÉBLOQUÉE !",
+                nextStageBtn: "ÉTAPE SUIVANTE",
+                over: "SURCHARGE SYSTÈME",
+                settings: "PARAMÈTRES",
+                langLbl: "LANGUE",
+                devLbl: "APPAREIL",
+                apply: "APPLIQUER & REPRENDRE",
+                shopTitle: "BOUTIQUE & POUVOIRS",
+                shopDesc: "Utilisez les cristaux pour débloquer des skins et des pouvoirs !",
+                closeShop: "FERMER",
+                shopBtn: "BOUTIQUE",
+                mapBtn: "CARTE",
+                settingsBtn: "PARAMÈTRES",
+                pcCtrl: "CONTRÔLES : FLÈCHES / WASD pour bouger • ESPACE pour tirer",
+                mobCtrl: "CONTRÔLES : Utilisez le D-Pad virtuel et le bouton TIR",
+                objEnemies: "OBJECTIF : ÉLIMINEZ D'ABORD LES PETITS ENNEMIS !",
+                objBoss: "OBJECTIF : VAINQUEZ LE(S) BOSS POUR PASSER À L'ÉTAPE SUIVANTE !",
+                stagePrefix: "ÉTAPE",
+                hp: "PV",
+                crystals: "CRISTAUX",
+                score: "SCORE",
+                buy: "ACHETER",
+                select: "CHOISIR",
+                selected: "ACTIF",
+                mapTitle: "SÉLECTIONNER UNE ÉTAPE (1 - 100)",
+                mapDesc: "Cliquez sur une étape débloquée pour y jouer !"
+            }
+        };
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.body.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+            document.getElementById('setting-lang').value = lang;
+            document.getElementById('lang-select-initial').value = lang;
+            
+            let t = translations[currentLang];
+            document.getElementById('txt-welcome').innerText = t.welcome;
+            document.getElementById('txt-choose-dev').innerText = t.chooseDev;
+            document.getElementById('btn-begin').innerText = t.begin;
+            document.getElementById('btn-retry').innerText = t.retry;
+            document.getElementById('txt-over').innerText = t.over;
+            document.getElementById('txt-victory').innerText = t.victory;
+            document.getElementById('victory-score-text').innerText = t.victoryText;
+            document.getElementById('btn-next').innerText = t.nextStageBtn;
+            document.getElementById('txt-settings-title').innerText = t.settings;
+            document.getElementById('txt-lang-lbl').innerText = t.langLbl;
+            document.getElementById('txt-dev-lbl').innerText = t.devLbl;
+            document.getElementById('btn-resume').innerText = t.apply;
+            document.getElementById('txt-shop-title').innerText = t.shopTitle;
+            document.getElementById('txt-shop-desc').innerText = t.shopDesc;
+            document.getElementById('btn-close-shop').innerText = t.closeShop;
+            document.querySelector('.shop-btn-top').innerText = t.shopBtn;
+            document.querySelector('.map-btn-top').innerText = t.mapBtn;
+            document.querySelector('.settings-btn-top').innerText = t.settingsBtn;
+            document.getElementById('txt-map-title').innerText = t.mapTitle;
+            document.getElementById('txt-map-desc').innerText = t.mapDesc;
+
+            updateStageScreenInfo();
+            updateHUD();
+        }
+
+        const player = {
+            x: 475,
+            y: 220,
+            radius: 16,
+            speed: 4.5,
+            hp: 3,       // تم جعل صحة الكرة 3 فقط حسب الطلب لجعل اللعبة أكثر تحدياً وإثارة
+            maxHp: 3,
+            facing: 'right',
+            shootCooldown: 0
+        };
+
+        let keys = {};
+        let touchKeys = { up: false, down: false, left: false, right: false };
+        let crystals = [];
+        let enemies = [];
+        let bosses = []; // مصفوفة الوحوش الكبيرة (يزيد عددها كل 20 مرحلة وتطلق اللايزر)
+        let laserBeams = [];
+        let bossLasers = []; // إطلاقات الليزر الخاصة بالوحوش الكبيرة
+
+        function selectDevice(type) {
+            deviceType = type;
+            document.getElementById('setting-device').value = type;
+            document.getElementById('device-screen').style.display = 'none';
+            openStageMap();
+        }
+
+        function openStageMap() {
+            isRunning = false;
+            isPaused = true;
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('gameover-screen').style.display = 'none';
+            document.getElementById('victory-screen').style.display = 'none';
+            document.getElementById('shop-modal').style.display = 'none';
+            document.getElementById('settings-modal').style.display = 'none';
+            document.getElementById('mobile-controls-layer').style.display = 'none';
+
+            let container = document.getElementById('stage-map-container');
+            container.innerHTML = '';
+
+            for (let i = 1; i <= maxStages; i++) {
+                let node = document.createElement('div');
+                node.className = 'stage-node';
+                node.innerText = i;
+
+                if (i <= highestUnlockedStage) {
+                    if (i < highestUnlockedStage) {
+                        node.classList.add('completed');
+                    } else {
+                        node.classList.add('unlocked');
+                    }
+                    node.onclick = () => selectStage(i);
+                } else {
+                    node.classList.add('locked');
+                }
+                container.appendChild(node);
+            }
+
+            document.getElementById('map-screen').style.display = 'flex';
+        }
+
+        function closeStageMap() {
+            document.getElementById('map-screen').style.display = 'none';
+            updateStageScreenInfo();
+            document.getElementById('start-screen').style.display = 'flex';
+        }
+
+        function selectStage(stageNum) {
+            currentStage = stageNum;
+            document.getElementById('map-screen').style.display = 'none';
+            updateStageScreenInfo();
+            document.getElementById('start-screen').style.display = 'flex';
+        }
+
+        function updateStageScreenInfo() {
+            let t = translations[currentLang];
+            document.getElementById('stage-title').innerText = `${t.stagePrefix} ${currentStage}/${maxStages}`;
+            document.getElementById('stage-desc').innerText = t.objEnemies;
+            
+            if (deviceType === 'mobile') {
+                document.getElementById('controls-hint-txt').innerText = t.mobCtrl;
+            } else {
+                document.getElementById('controls-hint-txt').innerText = t.pcCtrl;
+            }
+        }
+
+        window.addEventListener('keydown', e => {
+            keys[e.code] = true;
+            if (e.code === 'Space' && isRunning && !isPaused && deviceType === 'pc' && player.shootCooldown <= 0) {
+                fireLaserBeam();
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            keys[e.code] = false;
+        });
+
+        function setTouchMove(dir, state) { touchKeys[dir] = state; }
+        function touchShootLaser() { if (isRunning && !isPaused && player.shootCooldown <= 0) fireLaserBeam(); }
+
+        function openSettings() {
+            isPaused = true;
+            document.getElementById('settings-modal').style.display = 'flex';
+        }
+        function closeSettings() {
+            isPaused = false;
+            document.getElementById('settings-modal').style.display = 'none';
+        }
+        function changeDeviceSetting(val) {
+            deviceType = val;
+            document.getElementById('setting-device').value = val;
+            document.getElementById('mobile-controls-layer').style.display = (val === 'mobile' && isRunning) ? 'block' : 'none';
+        }
+
+        function openShop() {
+            isPaused = true;
+            renderShopItems();
+            document.getElementById('shop-modal').style.display = 'flex';
+        }
+        function closeShop() {
+            isPaused = false;
+            document.getElementById('shop-modal').style.display = 'none';
+        }
+
+        function switchShopTab(tab) {
+            activeShopTab = tab;
+            document.getElementById('tab-btn-player').className = `shop-tab-btn ${tab === 'player' ? 'active' : ''}`;
+            document.getElementById('tab-btn-bg').className = `shop-tab-btn ${tab === 'bg' ? 'active' : ''}`;
+            document.getElementById('tab-btn-buff').className = `shop-tab-btn ${tab === 'buff' ? 'active' : ''}`;
+            renderShopItems();
+        }
+
+        function renderShopItems() {
+            let container = document.getElementById('shop-items-container');
+            container.innerHTML = '';
+            let t = translations[currentLang];
+
+            if (activeShopTab === 'player') {
+                playerSkinsList.forEach(skin => {
+                    let isOwned = unlockedSkins.includes(skin.id);
+                    let isSelected = (currentSkin === skin.id);
+
+                    let div = document.createElement('div');
+                    div.className = `shop-item ${isOwned ? 'owned' : ''}`;
+                    div.innerHTML = `
+                        <div style="color: ${skin.id}; font-size:12px;">●</div>
+                        <div>${skin.name}</div>
+                        <div>${skin.price} ${t.crystals}</div>
+                        <button class="cyber-btn" style="font-size:6px; padding:4px;" onclick="buyOrSelectPlayerSkin('${skin.id}', ${skin.price})">
+                            ${isSelected ? t.selected : (isOwned ? t.select : t.buy)}
+                        </button>
+                    `;
+                    container.appendChild(div);
+                });
+            } else if (activeShopTab === 'bg') {
+                bgSkinsList.forEach(bg => {
+                    let isOwned = unlockedBgSkins.includes(bg.id);
+                    let isSelected = (currentBgSkin === bg.id);
+
+                    let div = document.createElement('div');
+                    div.className = `shop-item ${isOwned ? 'owned' : ''}`;
+                    div.innerHTML = `
+                        <div style="font-size:10px;">🌌</div>
+                        <div>${bg.name}</div>
+                        <div>${bg.price} ${t.crystals}</div>
+                        <button class="cyber-btn" style="font-size:6px; padding:4px;" onclick="buyOrSelectBgSkin('${bg.id}', ${bg.price})">
+                            ${isSelected ? t.selected : (isOwned ? t.select : t.buy)}
+                        </button>
+                    `;
+                    container.appendChild(div);
+                });
+            } else {
+                buffList.forEach(buff => {
+                    let ownedCount = buffInventory[buff.id];
+                    let div = document.createElement('div');
+                    div.className = `shop-item`;
+                    div.innerHTML = `
+                        <div style="font-size:10px;">⚡</div>
+                        <div>${buff.name}</div>
+                        <div style="font-size:5px; color:#aaa;">${buff.desc}</div>
+                        <div>${buff.price} ${t.crystals} (Owned: ${ownedCount})</div>
+                        <button class="cyber-btn" style="font-size:6px; padding:4px;" onclick="buyBuff('${buff.id}', ${buff.price})">
+                            ${t.buy}
+                        </button>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        function buyOrSelectPlayerSkin(skinId, price) {
+            if (unlockedSkins.includes(skinId)) {
+                currentSkin = skinId;
+            } else if (crystalsCurrency >= price) {
+                crystalsCurrency -= price;
+                unlockedSkins.push(skinId);
+                currentSkin = skinId;
+            }
+            renderShopItems();
+            updateHUD();
+        }
+
+        function buyOrSelectBgSkin(bgId, price) {
+            if (unlockedBgSkins.includes(bgId)) {
+                currentBgSkin = bgId;
+            } else if (crystalsCurrency >= price) {
+                crystalsCurrency -= price;
+                unlockedBgSkins.push(bgId);
+                currentBgSkin = bgId;
+            }
+            renderShopItems();
+            updateHUD();
+        }
+
+        function buyBuff(buffId, price) {
+            if (crystalsCurrency >= price) {
+                crystalsCurrency -= price;
+                buffInventory[buffId]++;
+                // تفعيل الخاصية فوراً للمساعدة في الفوز
+                if (buffId === 'shield') activeBuffs.shield = true;
+                if (buffId === 'doubleShot') activeBuffs.doubleShot = true;
+                if (buffId === 'speedBoost') {
+                    activeBuffs.speedBoost = true;
+                    player.speed = 6.5;
+                }
+                renderShopItems();
+                updateHUD();
+            }
+        }
+
+        function startStageGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('gameover-screen').style.display = 'none';
+            document.getElementById('victory-screen').style.display = 'none';
+            document.getElementById('map-screen').style.display = 'none';
+            document.getElementById('mobile-controls-layer').style.display = (deviceType === 'mobile') ? 'block' : 'none';
+
+            player.x = canvas.width / 2;
+            player.y = canvas.height / 2;
+            player.hp = player.maxHp;
+            
+            crystals = [];
+            enemies = [];
+            bosses = [];
+            laserBeams = [];
+            bossLasers = [];
+
+            // توليد الكريستالات الخضراء
+            let crystalCount = 4 + Math.floor(currentStage / 10);
+            for (let i = 0; i < crystalCount; i++) {
+                crystals.push({
+                    x: Math.random() * (canvas.width - 60) + 30,
+                    y: Math.random() * (canvas.height - 60) + 30,
+                    size: 10,
+                    color: '#00ff66'
+                });
+            }
+
+            // توليد الوحوش الصغيرة
+            let enemyCount = 3 + Math.floor(currentStage * 0.3);
+            for (let i = 0; i < enemyCount; i++) {
+                let eHp = 25 + currentStage * 3;
+                enemies.push({
+                    x: Math.random() > 0.5 ? 50 : canvas.width - 50,
+                    y: Math.random() * canvas.height,
+                    radius: 12 + Math.min(Math.floor(currentStage / 20), 4),
+                    speed: 1.1 + currentStage * 0.015,
+                    hp: eHp,
+                    maxHp: eHp,
+                    color: '#ff007f'
+                });
+            }
+
+            document.getElementById('quest-tracker').innerText = translations[currentLang].objEnemies;
+
+            isRunning = true;
+            isPaused = false;
+            gameLoop();
+        }
+
+        function spawnStageBosses() {
+            bosses = [];
+            // حساب عدد الوحوش الكبيرة بناءً على كل 20 مرحلة (1-19: 1 وحش، 20-39: 2 وحوش، وهكذا حتى المرحلة 100)
+            let bossCount = Math.floor((currentStage - 1) / 20) + 1;
+            if (bossCount > 5) bossCount = 5;
+
+            for (let i = 0; i < bossCount; i++) {
+                let bSize = 38;
+                let bSpeed = 1.0 + currentStage * 0.01;
+                let bHp;
+
+                // المرحلة 100: مواجهة أقوى وأصعب وحش شبه مستحيل الفوز عليه
+                if (currentStage === 100) {
+                    bSize = 55;
+                    bHp = 2500;
+                    bSpeed = 2.2;
+                } else {
+                    bHp = 150 + currentStage * 25;
+                }
+
+                bosses.push({
+                    x: canvas.width / 2 + (i - Math.floor(bossCount / 2)) * 70,
+                    y: 70 + (i % 2) * 40,
+                    size: bSize,
+                    speed: bSpeed,
+                    hp: bHp,
+                    maxHp: bHp,
+                    color: currentStage === 100 ? '#ff0000' : '#f3e600',
+                    laserCooldown: 0
+                });
+            }
+            document.getElementById('quest-tracker').innerText = translations[currentLang].objBoss;
+        }
+
+        function retryStage() { startStageGame(); }
+        
+        function nextStage() {
+            if (currentStage < maxStages) {
+                currentStage++;
+                if (currentStage > highestUnlockedStage) {
+                    highestUnlockedStage = currentStage;
+                }
+                startStageGame();
+            } else {
+                openStageMap();
+            }
+        }
+
+        function fireLaserBeam() {
+            player.shootCooldown = 8;
+            let lvx = 0, lvy = 0, speed = 11;
+            if (player.facing === 'right') lvx = speed;
+            if (player.facing === 'left') lvx = -speed;
+            if (player.facing === 'up') lvy = -speed;
+            if (player.facing === 'down') lvy = speed;
+
+            laserBeams.push({ x: player.x, y: player.y, vx: lvx, vy: lvy, radius: 5, color: currentSkin });
+
+            // دعم إطلاق ليزر مزدوج إذا كانت الخاصية مفعلة
+            if (activeBuffs.doubleShot) {
+                let offX = -lvy * 0.3;
+                let offY = lvx * 0.3;
+                laserBeams.push({ x: player.x + offX, y: player.y + offY, vx: lvx, vy: lvy, radius: 5, color: '#00ffff' });
+                laserBeams.push({ x: player.x - offX, y: player.y - offY, vx: lvx, vy: lvy, radius: 5, color: '#00ffff' });
+            }
+        }
+
+        function update() {
+            if (!isRunning || isPaused) return;
+
+            if (player.shootCooldown > 0) player.shootCooldown--;
+
+            let dx = 0, dy = 0;
+            if (deviceType === 'pc') {
+                if (keys['ArrowLeft'] || keys['KeyA']) { dx = -1; player.facing = 'left'; }
+                if (keys['ArrowRight'] || keys['KeyD']) { dx = 1; player.facing = 'right'; }
+                if (keys['ArrowUp'] || keys['KeyW']) { dy = -1; player.facing = 'up'; }
+                if (keys['ArrowDown'] || keys['KeyS']) { dy = 1; player.facing = 'down'; }
+            } else {
+                if (touchKeys.left) { dx = -1; player.facing = 'left'; }
+                if (touchKeys.right) { dx = 1; player.facing = 'right'; }
+                if (touchKeys.up) { dy = -1; player.facing = 'up'; }
+                if (touchKeys.down) { dy = 1; player.facing = 'down'; }
+            }
+
+            if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+            player.x += dx * player.speed;
+            player.y += dy * player.speed;
+            player.x = Math.max(20, Math.min(canvas.width - 20, player.x));
+            player.y = Math.max(20, Math.min(canvas.height - 20, player.y));
+
+            // جمع الكريستالات الخضراء
+            for (let i = crystals.length - 1; i >= 0; i--) {
+                let c = crystals[i];
+                if (Math.hypot(player.x - c.x, player.y - c.y) < player.radius + c.size) {
+                    score += 30;
+                    crystalsCurrency += 1;
+                    crystals.splice(i, 1);
+                }
+            }
+
+            // حركة الليزر واصطدامه بالأعداء الصغار أو الوحوش الكبيرة
+            for (let i = laserBeams.length - 1; i >= 0; i--) {
+                let lb = laserBeams[i];
+                lb.x += lb.vx; lb.y += lb.vy;
+                if (lb.x < 0 || lb.x > canvas.width || lb.y < 0 || lb.y > canvas.height) {
+                    laserBeams.splice(i, 1);
+                    continue;
+                }
+
+                // إصابة الأعداء الصغار
+                let hitEnemy = false;
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    let en = enemies[j];
+                    if (Math.hypot(lb.x - en.x, lb.y - en.y) < en.radius + lb.radius) {
+                        en.hp -= 25;
+                        laserBeams.splice(i, 1);
+                        hitEnemy = true;
+                        if (en.hp <= 0) {
+                            score += 80;
+                            enemies.splice(j, 1);
+                            
+                            // عند القضاء على جميع الوحوش الصغيرة، تظهر الوحوش الكبيرة التي تطلق اللايزر
+                            if (enemies.length === 0 && bosses.length === 0) {
+                                spawnStageBosses();
+                            }
+                        }
+                        break;
+                    }
+                }
+                if (hitEnemy) continue;
+
+                // إصابة الوحوش الكبيرة (Bosses)
+                for (let j = bosses.length - 1; j >= 0; j--) {
+                    let b = bosses[j];
+                    if (Math.hypot(lb.x - b.x, lb.y - b.y) < b.size + lb.radius) {
+                        b.hp -= 20;
+                        laserBeams.splice(i, 1);
+                        if (b.hp <= 0) {
+                            score += 600;
+                            crystalsCurrency += 3 + Math.floor(currentStage / 5);
+                            bosses.splice(j, 1);
+                            
+                            // إذا تم القضاء على جميع الوحوش الكبيرة يتم الفوز بالمرحلة
+                            if (bosses.length === 0) {
+                                if (currentStage >= highestUnlockedStage && currentStage < maxStages) {
+                                    highestUnlockedStage = currentStage + 1;
+                                }
+                                isRunning = false;
+                                document.getElementById('mobile-controls-layer').style.display = 'none';
+                                document.getElementById('victory-screen').style.display = 'flex';
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+
+            // حركة وأضرار الأعداء الصغار
+            enemies.forEach(en => {
+                let angle = Math.atan2(player.y - en.y, player.x - en.x);
+                en.x += Math.cos(angle) * en.speed;
+                en.y += Math.sin(angle) * en.speed;
+
+                if (Math.hypot(player.x - en.x, player.y - en.y) < player.radius + en.radius) {
+                    applyPlayerDamage();
+                }
+            });
+
+            // حركة وأضرار الوحوش الكبيرة وتصويب الليزر الخاص بها
+            bosses.forEach(b => {
+                let angle = Math.atan2(player.y - b.y, player.x - b.x);
+                b.x += Math.cos(angle) * b.speed;
+                b.y += Math.sin(angle) * b.speed;
+
+                if (Math.hypot(player.x - b.x, player.y - b.y) < player.radius + b.size) {
+                    applyPlayerDamage();
+                }
+
+                // إطلاق الليزر من قبل الوحوش الكبيرة نحو اللاعب
+                b.laserCooldown++;
+                if (b.laserCooldown > 65) {
+                    b.laserCooldown = 0;
+                    let lAngle = Math.atan2(player.y - b.y, player.x - b.x);
+                    bossLasers.push({
+                        x: b.x,
+                        y: b.y,
+                        vx: Math.cos(lAngle) * 5.5,
+                        vy: Math.sin(lAngle) * 5.5,
+                        radius: 6,
+                        color: '#ff0055'
+                    });
+                }
+            });
+
+            // حركة إطلاقات ليزر الوحوش الكبيرة وإلحاق الضرر باللاعب
+            for (let i = bossLasers.length - 1; i >= 0; i--) {
+                let bl = bossLasers[i];
+                bl.x += bl.vx; bl.y += bl.vy;
+                if (bl.x < 0 || bl.x > canvas.width || bl.y < 0 || bl.y > canvas.height) {
+                    bossLasers.splice(i, 1);
+                    continue;
+                }
+
+                if (Math.hypot(player.x - bl.x, player.y - bl.y) < player.radius + bl.radius) {
+                    bossLasers.splice(i, 1);
+                    applyPlayerDamage();
+                }
+            }
+
+            updateHUD();
+        }
+
+        function applyPlayerDamage() {
+            if (activeBuffs.shield) {
+                activeBuffs.shield = false; // الدرع يمتص الضربة الأولى
+                return;
+            }
+            player.hp -= 1;
+            player.x += (Math.random() - 0.5) * 50;
+            player.y += (Math.random() - 0.5) * 50;
+            if (player.hp <= 0) gameOver();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // رسم خلفية الشبكة السيبرانية أو السكنات المختارة
+            if (currentBgSkin === 'grid') {
+                ctx.strokeStyle = 'rgba(0, 243, 255, 0.04)';
+                for (let x = 0; x < canvas.width; x += 45) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+                for (let y = 0; y < canvas.height; y += 45) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+            }
+
+            // رسم الكريستالات
+            crystals.forEach(c => {
+                ctx.save();
+                ctx.shadowColor = c.color; ctx.shadowBlur = 10;
+                ctx.fillStyle = c.color;
+                ctx.beginPath(); ctx.arc(c.x, c.y, c.size, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            });
+
+            // رسم الأعداء الصغار
+            enemies.forEach(en => {
+                ctx.save();
+                ctx.shadowColor = en.color; ctx.shadowBlur = 12;
+                ctx.fillStyle = en.color;
+                ctx.beginPath(); ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            });
+
+            // رسم الوحوش الكبيرة مع شريط الصحة الخاص بها
+            bosses.forEach(b => {
+                ctx.save();
+                ctx.shadowColor = b.color; ctx.shadowBlur = 20;
+                ctx.fillStyle = b.color;
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2); ctx.fill();
+                
+                ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                ctx.fillRect(b.x - 25, b.y - b.size - 12, 50, 6);
+                ctx.fillStyle = '#ff0055';
+                ctx.fillRect(b.x - 25, b.y - b.size - 12, (b.hp / b.maxHp) * 50, 6);
+                ctx.restore();
+            });
+
+            // رسم إطلاقات ليزر الوحوش
+            bossLasers.forEach(bl => {
+                ctx.save();
+                ctx.shadowColor = bl.color; ctx.shadowBlur = 12;
+                ctx.fillStyle = bl.color;
+                ctx.beginPath(); ctx.arc(bl.x, bl.y, bl.radius, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            });
+
+            // رسم إطلاقات اللاعب
+            laserBeams.forEach(lb => {
+                ctx.save();
+                ctx.shadowColor = lb.color; ctx.shadowBlur = 10;
+                ctx.fillStyle = lb.color;
+                ctx.beginPath(); ctx.arc(lb.x, lb.y, lb.radius, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            });
+
+            // رسم اللاعب (الكرة) مع إظهار الدرع إن وجد
+            ctx.save();
+            ctx.shadowColor = currentSkin; ctx.shadowBlur = 18;
+            ctx.fillStyle = currentSkin;
+            ctx.beginPath(); ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2); ctx.fill();
+            
+            if (activeBuffs.shield) {
+                ctx.strokeStyle = '#00f3ff';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(player.x, player.y, player.radius + 6, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function gameOver() {
+            isRunning = false;
+            let t = translations[currentLang];
+            document.getElementById('mobile-controls-layer').style.display = 'none';
+            document.getElementById('final-score-text').innerText = `${t.score}: ${score}`;
+            document.getElementById('gameover-screen').style.display = 'flex';
+        }
+
+        function updateHUD() {
+            let t = translations[currentLang];
+            document.getElementById('stat-level').innerText = `${t.stagePrefix}: ${currentStage}/${maxStages}`;
+            document.getElementById('stat-hp').innerText = `${t.hp}: ${Math.max(0, player.hp)}/${player.maxHp}`;
+            document.getElementById('stat-crystals').innerText = `${t.crystals}: ${crystalsCurrency}`;
+            document.getElementById('stat-score').innerText = `${t.score}: ${score}`;
+
+            let buffStatusText = "NONE";
+            if (activeBuffs.shield) buffStatusText = "SHIELD ACTIVE";
+            else if (activeBuffs.doubleShot) buffStatusText = "DOUBLE LASER";
+            else if (activeBuffs.speedBoost) buffStatusText = "TURBO BOOST";
+            document.getElementById('ability-status').innerText = `BUFF: ${buffStatusText}`;
+        }
+
+        function gameLoop() {
+            if (!isRunning) return;
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // تشغيل اللغة الافتراضية
+        changeLanguage('en');
+    </script>
+</body>
+</html>
+
